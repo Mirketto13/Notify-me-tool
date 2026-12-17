@@ -47,3 +47,6 @@ Object.assign(S,{Arpeggio:['sine',.11,1.2,0,523,659,784,988,1175,1568,1175,988,7
 beep=k=>{ac=ac||new AudioContext;ac.resume();let V=+$('vol').value,P=+$('tono').value,R=+$('vel').value;if(!V)return;let [w,gap,dur,h,...f]=S[k]||S.Arpeggio;f.forEach((z,i)=>{if(!z)return;let T=ac.currentTime+i*gap/R,D=dur/R;(h?[[1,.35],[h,.08]]:[[1,.4]]).forEach(([m,l])=>{let o=ac.createOscillator(),g=ac.createGain();o.type=w;o.frequency.value=z*m*P;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.001,T);g.gain.exponentialRampToValueAtTime(Math.max(.002,l*V),T+.015);g.gain.exponentialRampToValueAtTime(.001,T+D);o.start(T);o.stop(T+D)})})};
 let prima=draw;draw=()=>{A.forEach(a=>{if(!S[a.s])a.s='Arpeggio'});prima()};draw();
 </script>
+<script>
+let ord=document.createElement('button');ord.textContent='⇅ Ordina';ord.onclick=()=>{A.sort((a,b)=>a.h*60+a.m-b.h*60-b.m);save();draw()};$('test').after(ord);
+</script>
