@@ -40,3 +40,10 @@ ring=(t,k)=>{if($('suona').checked)beep(k);if($('parla').checked&&window.speechS
 </script>
 <link rel=icon href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⏰</text></svg>">
 <style>.bar label:has([type=range]){display:grid;grid-template-columns:70px 260px;align-items:center;flex-basis:100%}.bar [type=range]{width:100%;margin:0;padding:0}</style>
+<script>
+let ico=document.createElement('link');ico.rel='icon';ico.href='data:image/svg+xml,'+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⏰</text></svg>");document.head.append(ico);
+Object.keys(S).forEach(k=>delete S[k]);
+Object.assign(S,{Arpeggio:['sine',.11,1.2,0,523,659,784,988,1175,1568,1175,988,784,659,523,659,784,988,1175,1568],Carillon:['sine',.22,1.4,3,1319,1047,1175,784,1047,1319,1047],Marimba:['sine',.16,.45,4,392,523,659,523,784,659,523],Cristallo:['sine',.18,1.8,2.76,1568,2093,1760,2637],Arpa:['triangle',.08,1.6,2,262,330,392,494,523,659,784,988,1047],Campane:['sine',.55,2.2,2.4,659,523,587,392],Gocce:['sine',.25,.3,0,1200,900,0,1500,1000,0,1700],Jingle:['triangle',.15,.5,2,523,523,659,784,0,659,1047],Alba:['sine',.35,2,2,392,494,587,740,880],Notifica:['sine',.13,.9,2,880,1319]});
+beep=k=>{ac=ac||new AudioContext;ac.resume();let V=+$('vol').value,P=+$('tono').value,R=+$('vel').value;if(!V)return;let [w,gap,dur,h,...f]=S[k]||S.Arpeggio;f.forEach((z,i)=>{if(!z)return;let T=ac.currentTime+i*gap/R,D=dur/R;(h?[[1,.35],[h,.08]]:[[1,.4]]).forEach(([m,l])=>{let o=ac.createOscillator(),g=ac.createGain();o.type=w;o.frequency.value=z*m*P;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.001,T);g.gain.exponentialRampToValueAtTime(Math.max(.002,l*V),T+.015);g.gain.exponentialRampToValueAtTime(.001,T+D);o.start(T);o.stop(T+D)})})};
+let prima=draw;draw=()=>{A.forEach(a=>{if(!S[a.s])a.s='Arpeggio'});prima()};draw();
+</script>
