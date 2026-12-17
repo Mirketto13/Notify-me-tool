@@ -32,3 +32,9 @@ $('add').onclick=()=>add('Promemoria');document.querySelectorAll('[data-m]').for
 $('pausa').onclick=()=>add('Pausa',new Date(Date.now()+900000),'#1d6b45');$('pranzo').onclick=()=>{let d=new Date;d.setHours(12,0);add('Pranzo',d,'#c2491d')};$('rich').onclick=()=>add('Richiama cliente',new Date(Date.now()+1800000),'#1a2fc4');$('test').onclick=()=>ring('Prova promemoria');
 draw();setInterval(tick,1000);
 </script></html>
+<script>
+$('voce').parentNode.insertAdjacentHTML('beforeend','<label>Volume <input type=range id=vol min=0 max=1 step=.05 value=.8></label><label>Tono <input type=range id=tono min=.5 max=1.5 step=.1 value=1></label><label>Velocità <input type=range id=vel min=.5 max=1.5 step=.1 value=1></label>');
+['vol','tono','vel'].forEach(i=>{try{$(i).value=localStorage[i]||$(i).value}catch(e){}$(i).oninput=()=>{try{localStorage[i]=$(i).value}catch(e){}}});
+beep=k=>{ac=ac||new AudioContext;ac.resume();let V=+$('vol').value,P=+$('tono').value,R=+$('vel').value;if(!V)return;let [w,...f]=S[k]||S.Bip,soft=k=='Arpeggio';f.forEach((z,i)=>{if(!z)return;let o=ac.createOscillator(),g=ac.createGain(),T=ac.currentTime+i*(soft?.11:.3)/R,D=(soft?1.2:.22)/R,v=V*(soft?.4:w=='square'?.4:1);o.connect(g);g.connect(ac.destination);if(soft){g.gain.setValueAtTime(.001,T);g.gain.exponentialRampToValueAtTime(v,T+.02);g.gain.exponentialRampToValueAtTime(.001,T+D)}else g.gain.value=v;o.type=w;o.frequency.value=z*P;o.start(T);o.stop(T+D)})};
+ring=(t,k)=>{if($('suona').checked)beep(k);if($('parla').checked&&window.speechSynthesis){let u=new SpeechSynthesisUtterance(t);u.lang='it-IT';u.voice=speechSynthesis.getVoices().find(v=>v.name==$('voce').value)||null;u.volume=+$('vol').value;u.pitch=+$('tono').value;u.rate=+$('vel').value;speechSynthesis.speak(u)}if($('popup').checked){$('msg').textContent='⏰ '+t;$('avviso').style.display='flex'}};
+</script>
