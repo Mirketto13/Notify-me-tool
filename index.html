@@ -1,0 +1,34 @@
+<!doctype html><html lang=it><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Tool per promemoria</title>
+<style>:root{color-scheme:dark}body{margin:0;padding:16px;background:#1c2340;color:#eee;font:14px Segoe UI,sans-serif}main{max-width:980px;margin:auto;background:#1b1e2e;border-radius:14px;padding:16px}
+header,.bar,.r,.f{display:flex;gap:8px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}#clock{color:#29a3ff;font:700 20px monospace}.bar,.r{background:#232739;border-radius:10px;padding:8px;margin:8px 0}
+input,select,button{font:inherit;color:#eee;background:#151827;border:1px solid #3a3f58;border-radius:8px;padding:7px}.n{width:48px;text-align:center}.t{flex:1;min-width:120px}.c{color:#29a3ff;min-width:60px;text-align:right}
+@media(min-width:800px){.r{flex-wrap:nowrap}.r .t{min-width:0}.r>*{flex-shrink:0}.r>.t{flex-shrink:1}}
+button{cursor:pointer;background:#1158d8;border:0;font-weight:600}.on{background:#1f9d55}.off{background:#555}.x{background:#9b2c2c}#test{margin-left:auto;background:#33405f}label input{accent-color:#1158d8}</style>
+<main><header><h2>Sveglie e Promemoria</h2><span id=clock></span></header>
+<div class=bar>Voce <select id=voce></select><label><input type=checkbox id=parla checked> Parla</label><label><input type=checkbox id=suona checked> Suona</label><label><input type=checkbox id=popup checked> Popup</label></div>
+<div id=list></div>
+<div class=f><button id=add>+ Aggiungi</button><button data-m=15>+15m</button><button data-m=30>+30m</button><button data-m=60>+1h</button><button id=pausa style=background:#1d6b45>Pausa</button><button id=pranzo style=background:#c2491d>Pranzo</button><button id=rich style=background:#1a2fc4>Richiama</button><button id=test>Test</button></div></main><div id=avviso style="display:none;position:fixed;inset:0;background:#000b;align-items:center;justify-content:center;flex-direction:column;gap:16px;font-size:24px;padding:24px;text-align:center"><div id=msg></div><button onclick="this.parentNode.style.display='none'">OK</button></div>
+<script>
+let A=[],ac;try{A=JSON.parse(localStorage.sveglie||'[]');A.forEach(a=>{if(a.r=='l')a.r='g'})}catch(e){}
+const $=i=>document.getElementById(i),p=n=>String(n).padStart(2,'0'),save=()=>{try{localStorage.sveglie=JSON.stringify(A)}catch(e){}};
+function next(h,m,r){let d=new Date;d.setHours(h,m,0,0);while(d<=Date.now()){if(+r)d=new Date(+d+r*60000);else d.setDate(d.getDate()+1)}return+d}
+const S={Bip:['sine',880,880,880],'Doppio bip':['sine',1000,1000,0,1000,1000],Campanella:['sine',1320,1100,880],Allarme:['square',900,600,900,600],Melodia:['triangle',523,659,784,1047],Gong:['sine',220,196],Digitale:['square',1500,1500,1500,1500],Salita:['triangle',440,554,659,880],Discesa:['triangle',880,659,554,440],Uccellino:['sine',1800,2200,1800,2400],Arpeggio:['sine',523,659,784,988,1175,1568,1175,988,784,659,523,659,784,988,1175,1568]};
+function add(t,d,c){d=d||new Date(Date.now()+3600000);let a={h:d.getHours(),m:d.getMinutes(),t,r:'u',on:true,s:'Bip',c:c||''};a.q=next(a.h,a.m,a.r);A.push(a);save();draw()}
+function draw(){$('list').textContent='';A.forEach(a=>{let r=document.createElement('div');r.className='r';r.innerHTML='<input class=n type=number min=0 max=23>:<input class=n type=number min=0 max=59><input class=t><select><option value=u>Una volta<option value=5>Ogni 5 min<option value=10>Ogni 10 min<option value=30>Ogni 30 min<option value=60>Ogni ora<option value=g>Ogni giorno</select><span class=c></span><button></button><button class=x>✕</button><button title=Su>▲</button><button title=Giù>▼</button><select></select>';
+if(a.c){r.style.borderLeft='6px solid '+a.c;r.style.background=a.c+'55'}
+let [,,up1,down]=r.querySelectorAll('button'),su=r.querySelectorAll('select')[1];Object.keys(S).forEach(n=>su.add(new Option('♪ '+n,n)));su.value=a.s||'Bip';su.onchange=()=>{a.s=su.value;save();beep(a.s)};
+let move=k=>{let i=A.indexOf(a),j=i+k;if(j<0||j>=A.length)return;A[i]=A[j];A[j]=a;save();draw()};up1.onclick=()=>move(-1);down.onclick=()=>move(1);
+let [h,m,t]=r.querySelectorAll('input'),s=r.querySelector('select'),[o,x]=r.querySelectorAll('button');h.value=p(a.h);m.value=p(a.m);t.value=a.t;s.value=a.r;o.textContent=a.on?'ON':'OFF';o.className=a.on?'on':'off';
+let up=()=>{a.h=Math.min(23,Math.max(0,+h.value));a.m=Math.min(59,Math.max(0,+m.value));a.r=s.value;a.q=next(a.h,a.m,a.r);save()};h.onchange=m.onchange=s.onchange=()=>{up();draw()};t.oninput=()=>{a.t=t.value;save()};
+o.onclick=()=>{a.on=!a.on;up();draw()};x.onclick=()=>{A.splice(A.indexOf(a),1);save();draw()};a.el=null;Object.defineProperty(a,'el',{value:r.querySelector('.c'),writable:true,configurable:true,enumerable:false});$('list').append(r)});tick()}
+function beep(k){ac=ac||new AudioContext;ac.resume();let [w,...f]=S[k]||S.Bip;f.forEach((z,i)=>{if(!z)return;let o=ac.createOscillator(),g=ac.createGain(),soft=k=='Arpeggio',T=ac.currentTime+i*(soft?.11:.3),D=soft?1.2:.22;o.connect(g);g.connect(ac.destination);if(soft){g.gain.setValueAtTime(.001,T);g.gain.exponentialRampToValueAtTime(.3,T+.02);g.gain.exponentialRampToValueAtTime(.001,T+D)}o.type=w;o.frequency.value=z;o.start(T);o.stop(T+D)})}
+function ring(t,k){if($('suona').checked)beep(k);if($('parla').checked&&window.speechSynthesis){let u=new SpeechSynthesisUtterance(t);u.lang='it-IT';u.voice=speechSynthesis.getVoices().find(v=>v.name==$('voce').value)||null;speechSynthesis.speak(u)}if($('popup').checked){$('msg').textContent='⏰ '+t;$('avviso').style.display='flex'}}
+function tick(){let n=Date.now();$('clock').textContent=new Date().toLocaleTimeString('it-IT');let due=[];A.forEach(a=>{if(a.on&&a.q<=n){due.push(a);if(a.r=='u')a.on=false;else if(+a.r){while(a.q<=n)a.q+=a.r*60000}else a.q=next(a.h,a.m,a.r)}let s=Math.ceil((a.q-n)/60000);if(a.el)a.el.textContent=a.on?(s>59?Math.floor(s/60)+'h ':'')+s%60+'m':'—'});if(due.length){save();draw();ring(due.map(a=>a.t).join(', '),due[0].s)}}
+function voices(){let k=$('voce').value,i=v=>v.lang.startsWith('it')?0:1,l=window.speechSynthesis?speechSynthesis.getVoices().sort((a,b)=>i(a)-i(b)):[];$('voce').textContent='';$('voce').add(new Option('Predefinita',''));l.forEach(v=>$('voce').add(new Option(v.name+' ('+v.lang+')',v.name)));$('voce').value=k}
+voices();setTimeout(voices,500);setTimeout(voices,2000);
+if(window.speechSynthesis)speechSynthesis.onvoiceschanged=voices;
+onclick=()=>{ac=ac||new AudioContext;ac.resume()};
+$('add').onclick=()=>add('Promemoria');document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>add('Promemoria',new Date(Date.now()+b.dataset.m*60000)));
+$('pausa').onclick=()=>add('Pausa',new Date(Date.now()+900000),'#1d6b45');$('pranzo').onclick=()=>{let d=new Date;d.setHours(12,0);add('Pranzo',d,'#c2491d')};$('rich').onclick=()=>add('Richiama cliente',new Date(Date.now()+1800000),'#1a2fc4');$('test').onclick=()=>ring('Prova promemoria');
+draw();setInterval(tick,1000);
+</script></html>
