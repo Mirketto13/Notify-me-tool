@@ -50,3 +50,11 @@ let prima=draw;draw=()=>{A.forEach(a=>{if(!S[a.s])a.s='Arpeggio'});prima()};draw
 <script>
 let ord=document.createElement('button');ord.textContent='⇅ Ordina';ord.onclick=()=>{A.sort((a,b)=>a.h*60+a.m-b.h*60-b.m);save();draw()};$('test').after(ord);
 </script>
+<script>
+$('voce').after($('test'));$('test').style.margin=0;
+</script>
+<script>
+ring=(t,k)=>{let attesa=0;if($('suona').checked){beep(k);let [w,gap,dur,h,...f]=S[k]||S.Arpeggio;attesa=((f.length-1)*gap+dur)/$('vel').value*1000}
+if($('parla').checked&&window.speechSynthesis){let u=new SpeechSynthesisUtterance(t);u.lang='it-IT';u.voice=speechSynthesis.getVoices().find(v=>v.name==$('voce').value)||null;u.volume=+$('vol').value;u.pitch=+$('tono').value;u.rate=+$('vel').value;setTimeout(()=>speechSynthesis.speak(u),attesa)}
+if($('popup').checked){$('msg').textContent='⏰ '+t;$('avviso').style.display='flex'}};
+</script>
