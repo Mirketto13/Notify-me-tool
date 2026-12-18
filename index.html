@@ -68,3 +68,15 @@ ring=(t,k)=>{let attesa=0;if($('suona').checked){beep(k);let [w,gap,dur,h,...f]=
 if($('parla').checked&&window.speechSynthesis){let u=new SpeechSynthesisUtterance(t);u.lang='it-IT';u.voice=speechSynthesis.getVoices().find(v=>v.name==$('voce').value)||null;u.volume=+$('volv').value;u.pitch=+$('tono').value;u.rate=+$('vel').value;setTimeout(()=>speechSynthesis.speak(u),attesa)}
 if($('popup').checked){$('msg').textContent='⏰ '+t;$('avviso').style.display='flex'}};
 </script>
+<script>
+for(let i=1;i<60;i++)clearInterval(i);voices();setTimeout(voices,500);
+tick=()=>{let n=Date.now();$('clock').textContent=new Date().toLocaleTimeString('it-IT');let due=[];A.forEach(a=>{if(a.on&&a.q<=n){due.push(a);if(a.r=='u')a.on=false;else if(+a.r){while(a.q<=n)a.q+=a.r*60000}else a.q=next(a.h,a.m,a.r)}let s=Math.max(0,Math.ceil((a.q-n)/1000)),H=Math.floor(s/3600),M=Math.floor(s%3600/60),X=s%60;if(a.el)a.el.textContent=a.on?(H?H+'h '+p(M)+'m '+p(X)+'s':M?M+'m '+p(X)+'s':X+'s'):'—'});if(due.length){save();draw();ring(due.map(a=>a.t).join(', '),due[0].s)}};
+setInterval(tick,1000);
+document.head.insertAdjacentHTML('beforeend','<style>.c{min-width:95px;white-space:nowrap}</style>');
+let rc=document.createElement('span');rc.textContent='Richiama cliente:';rc.style.cssText='border:1px solid #3a3f58;border-radius:8px;padding:7px;background:#151827';
+let bs=[['+15m',15],['+30m',30],['+1h',60]].map(([l,m])=>{let b=document.createElement('button');b.textContent=l;b.style.background='#1a2fc4';b.onclick=()=>add('Richiama cliente',new Date(Date.now()+m*60000),'#1a2fc4');return b});
+$('rich').replaceWith(rc,...bs);draw();
+</script>
+<script>
+rc.textContent='Richiama:';document.querySelectorAll('[data-m]').forEach(b=>b.remove());
+</script>
