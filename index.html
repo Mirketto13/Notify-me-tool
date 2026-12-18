@@ -88,3 +88,11 @@ let L=['vol','volv','tono','vel'].map(i=>$(i).parentNode);L.forEach(l=>l.style.d
 let ib=['🔊','🗣️','🎼','⏩'].map((e,i)=>{let b=document.createElement('button');b.textContent=e;b.title=L[i].textContent.trim();b.style.background='#33405f';b.onclick=()=>{let o=L[i].style.display=='none';L.forEach(l=>l.style.display='none');if(o)L[i].style.display='grid'};return b});
 $('popup').parentNode.after(...ib);
 </script>
+<script>
+let N=[];try{N=JSON.parse(localStorage.note||'[]')}catch(e){}
+const sn=()=>{try{localStorage.note=JSON.stringify(N)}catch(e){}};
+document.head.insertAdjacentHTML('beforeend','<style>body{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}main{flex:1 1 640px;min-width:0;margin:0}#note{flex:0 0 280px;background:#1b1e2e;border-radius:14px;padding:16px;box-sizing:border-box}@media(max-width:700px){#note{flex:1 1 100%}}#note textarea{width:100%;min-height:110px;box-sizing:border-box;resize:vertical;background:#151827;color:#eee;border:1px solid #3a3f58;border-radius:8px;padding:8px;font:inherit}.nh{display:flex;justify-content:space-between;align-items:center}.nc{margin-top:10px;background:#232739;border-radius:10px;padding:8px}.nc button{margin-top:6px}</style>');
+let ap=document.createElement('aside');ap.id='note';ap.innerHTML='<div class=nh><h2 style="margin:0">Blocco note</h2><button id=nplus>+</button></div><div id=nl></div>';document.body.append(ap);
+function dn(){$('nl').textContent='';N.forEach((x,i)=>{let c=document.createElement('div');c.className='nc';let t=document.createElement('textarea');t.value=x;t.placeholder='Scrivi qui...';t.oninput=()=>{N[i]=t.value;sn()};let d=document.createElement('button');d.textContent='Elimina';d.className='x';d.onclick=()=>{if(d.dataset.s||!t.value.trim()){N.splice(i,1);sn();dn()}else{d.dataset.s=1;d.textContent='Sicuro?';setTimeout(()=>{d.dataset.s='';d.textContent='Elimina'},3000)}};c.append(t,d);$('nl').append(c)})}
+$('nplus').onclick=()=>{N.unshift('');sn();dn();$('nl').querySelector('textarea').focus()};dn();
+</script>
