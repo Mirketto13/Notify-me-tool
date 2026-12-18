@@ -83,3 +83,8 @@ rc.textContent='Richiama:';document.querySelectorAll('[data-m]').forEach(b=>b.re
 <script>
 ord.onclick=()=>{A.sort((a,b)=>(b.on-a.on)||(a.on?a.q-b.q:a.h*60+a.m-b.h*60-b.m));save();draw()};
 </script>
+<script>
+let L=['vol','volv','tono','vel'].map(i=>$(i).parentNode);L.forEach(l=>l.style.display='none');
+let ib=['🔊','🗣️','🎼','⏩'].map((e,i)=>{let b=document.createElement('button');b.textContent=e;b.title=L[i].textContent.trim();b.style.background='#33405f';b.onclick=()=>{let o=L[i].style.display=='none';L.forEach(l=>l.style.display='none');if(o)L[i].style.display='grid'};return b});
+$('popup').parentNode.after(...ib);
+</script>
