@@ -96,3 +96,27 @@ let ap=document.createElement('aside');ap.id='note';ap.innerHTML='<div class=nh>
 function dn(){$('nl').textContent='';N.forEach((x,i)=>{let c=document.createElement('div');c.className='nc';let t=document.createElement('textarea');t.value=x;t.placeholder='Scrivi qui...';t.oninput=()=>{N[i]=t.value;sn()};let d=document.createElement('button');d.textContent='Elimina';d.className='x';d.onclick=()=>{if(d.dataset.s||!t.value.trim()){N.splice(i,1);sn();dn()}else{d.dataset.s=1;d.textContent='Sicuro?';setTimeout(()=>{d.dataset.s='';d.textContent='Elimina'},3000)}};c.append(t,d);$('nl').append(c)})}
 $('nplus').onclick=()=>{N.unshift('');sn();dn();$('nl').querySelector('textarea').focus()};dn();
 </script>
+<script>
+for(let i=1;i<99;i++)clearInterval(i);
+next=(h,m,r,d)=>{let t=new Date;if(d){let [Y,M,D]=d.split('-');t=new Date(+Y,M-1,+D,h,m,0,0);if(!+r&&r!='g')return +t}else t.setHours(h,m,0,0);while(t<=Date.now()){if(+r)t=new Date(+t+r*60000);else t.setDate(t.getDate()+1)}return +t};
+draw=()=>{A.forEach(a=>{if(!S[a.s])a.s='Arpeggio'});$('list').textContent='';A.forEach(a=>{let r=document.createElement('div');r.className='r';r.innerHTML='<input class=n type=number min=0 max=23>:<input class=n type=number min=0 max=59><input type=date class=dt><input class=t><select class=rp><option value=u>Una volta<option value=5>Ogni 5 min<option value=10>Ogni 10 min<option value=30>Ogni 30 min<option value=60>Ogni ora<option value=g>Ogni giorno</select><span class=c></span><button></button><button class=x>✕</button><button title=Su>▲</button><button title=Giù>▼</button><select class=sn></select>';
+if(a.c){r.style.borderLeft='6px solid '+a.c;r.style.background=a.c+'55'}
+let [h,m,dt,t]=r.querySelectorAll('input'),s=r.querySelector('.rp'),su=r.querySelector('.sn'),[o,x,u1,dw]=r.querySelectorAll('button');
+h.value=p(a.h);m.value=p(a.m);dt.value=a.d||'';t.value=a.t;s.value=a.r;o.textContent=a.on?'ON':'OFF';o.className=a.on?'on':'off';
+Object.keys(S).forEach(n=>su.add(new Option('♪ '+n,n)));su.value=a.s;su.onchange=()=>{a.s=su.value;save();beep(a.s)};
+let scad=()=>!!a.d&&a.r=='u'&&next(a.h,a.m,a.r,a.d)<=Date.now();
+let upd=()=>{a.h=Math.min(23,Math.max(0,+h.value));a.m=Math.min(59,Math.max(0,+m.value));a.r=s.value;a.d=dt.value;a.q=next(a.h,a.m,a.r,a.d);if(scad())a.on=false;save()};
+h.onchange=m.onchange=s.onchange=dt.onchange=()=>{upd();draw()};t.oninput=()=>{a.t=t.value;save()};
+o.onclick=()=>{if(!a.on&&scad()){a.d='';dt.value=''}a.on=!a.on;upd();draw()};x.onclick=()=>{A.splice(A.indexOf(a),1);save();draw()};
+let mv=k=>{let i=A.indexOf(a),j=i+k;if(j<0||j>=A.length)return;A[i]=A[j];A[j]=a;save();draw()};u1.onclick=()=>mv(-1);dw.onclick=()=>mv(1);
+a.el=null;Object.defineProperty(a,'el',{value:r.querySelector('.c'),writable:true,configurable:true,enumerable:false});$('list').append(r)});tick()};
+tick=()=>{let n=Date.now(),cl=new Date().toLocaleTimeString('it-IT');$('clock').textContent=cl;document.title=cl;let due=[];A.forEach(a=>{if(a.on&&a.q<=n){due.push(a);if(a.r=='u')a.on=false;else{a.d='';if(+a.r){while(a.q<=n)a.q+=a.r*60000}else a.q=next(a.h,a.m,a.r)}}let s=Math.max(0,Math.ceil((a.q-n)/1000)),D=Math.floor(s/86400),H=Math.floor(s%86400/3600),M=Math.floor(s%3600/60),X=s%60;if(a.el)a.el.textContent=a.on?(D?D+'g '+p(H)+'h '+p(M)+'m':H?H+'h '+p(M)+'m '+p(X)+'s':M?M+'m '+p(X)+'s':X+'s'):'—'});if(due.length){save();draw();ring(due.map(a=>a.t).join(', '),due[0].s)}};
+setInterval(()=>tick(),1000);
+document.head.insertAdjacentHTML('beforeend','<style>.c{min-width:105px}.dt{width:130px}main{container-type:inline-size}@container (max-width:900px){.r{flex-wrap:wrap}.r .t{min-width:140px}}</style>');
+const avv=t=>{$('msg').textContent=t;$('avviso').style.display='flex'};
+let ex=document.createElement('button');ex.textContent='⬇ Esporta';ex.onclick=()=>{let o={A,N,imp:{}};['voce','parla','suona','popup','vol','volv','tono','vel'].forEach(i=>o.imp[i]=$(i).type=='checkbox'?$(i).checked:$(i).value);let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download='promemoria-'+new Date().toISOString().slice(0,10)+'.json';a.click()};
+let fi=document.createElement('input');fi.type='file';fi.accept='.json,application/json';fi.style.display='none';
+fi.onchange=()=>{let f=fi.files[0];if(!f)return;f.text().then(tx=>{try{let o=JSON.parse(tx);if(!Array.isArray(o.A))throw 0;A=o.A;N=Array.isArray(o.N)?o.N:[];Object.entries(o.imp||{}).forEach(([i,v])=>{let e=$(i);if(!e)return;if(e.type=='checkbox')e.checked=v;else e.value=v;try{localStorage[i]=v}catch(_){}});A.forEach(a=>{a.on=a.on!==false;a.q=next(a.h,a.m,a.r,a.d);if(a.d&&a.r=='u'&&a.q<=Date.now())a.on=false});save();sn();dn();draw();avv('Dati importati ✔')}catch(e){avv('File non valido')}fi.value=''})};
+let im=document.createElement('button');im.textContent='⬆ Importa';im.onclick=()=>fi.click();
+ord.after(ex,im,fi);draw();
+</script>
