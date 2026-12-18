@@ -58,3 +58,13 @@ ring=(t,k)=>{let attesa=0;if($('suona').checked){beep(k);let [w,gap,dur,h,...f]=
 if($('parla').checked&&window.speechSynthesis){let u=new SpeechSynthesisUtterance(t);u.lang='it-IT';u.voice=speechSynthesis.getVoices().find(v=>v.name==$('voce').value)||null;u.volume=+$('vol').value;u.pitch=+$('tono').value;u.rate=+$('vel').value;setTimeout(()=>speechSynthesis.speak(u),attesa)}
 if($('popup').checked){$('msg').textContent='⏰ '+t;$('avviso').style.display='flex'}};
 </script>
+<script>
+let vs=$('vol');vs.max=.4;vs.step=.02;try{vs.value=Math.min(.4,+localStorage.vol||.2)}catch(e){}
+vs.parentNode.firstChild.textContent='Volume suono ';
+vs.parentNode.insertAdjacentHTML('afterend','<label>Volume voce <input type=range id=volv min=0 max=1 step=.05 value=1></label>');
+let vv=$('volv');try{vv.value=localStorage.volv||1}catch(e){}vv.oninput=()=>{try{localStorage.volv=vv.value}catch(e){}};
+ord.style.marginLeft='auto';
+ring=(t,k)=>{let attesa=0;if($('suona').checked){beep(k);let [w,gap,dur,h,...f]=S[k]||S.Arpeggio;attesa=((f.length-1)*gap+Math.min(dur,.35))/$('vel').value*1000}
+if($('parla').checked&&window.speechSynthesis){let u=new SpeechSynthesisUtterance(t);u.lang='it-IT';u.voice=speechSynthesis.getVoices().find(v=>v.name==$('voce').value)||null;u.volume=+$('volv').value;u.pitch=+$('tono').value;u.rate=+$('vel').value;setTimeout(()=>speechSynthesis.speak(u),attesa)}
+if($('popup').checked){$('msg').textContent='⏰ '+t;$('avviso').style.display='flex'}};
+</script>
