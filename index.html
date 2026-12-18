@@ -120,3 +120,22 @@ fi.onchange=()=>{let f=fi.files[0];if(!f)return;f.text().then(tx=>{try{let o=JSO
 let im=document.createElement('button');im.textContent='⬆ Importa';im.onclick=()=>fi.click();
 ord.after(ex,im,fi);draw();
 </script>
+<script>
+const SD=new WeakSet,RING=new Set;
+document.head.insertAdjacentHTML('beforeend','<style>@keyframes lamp{0%,100%{box-shadow:0 0 0 0 #ffd54a00}50%{box-shadow:0 0 18px 6px #ffd54a;background:#5a4a12}}.r.ring{animation:lamp .8s infinite}</style>');
+$('popup').parentNode.lastChild.textContent=' Lampeggia';
+let d0=draw;
+draw=()=>{d0();[...$('list').children].forEach((r,i)=>{let a=A[i];if(!a)return;let dt=r.querySelector('.dt'),vis=!!a.d||SD.has(a),b=document.createElement('button');b.textContent='📅';b.title='Data';b.style.background=vis?'#1158d8':'#33405f';dt.style.display=vis?'':'none';dt.before(b);
+b.onclick=e=>{e.stopPropagation();if(vis){SD.delete(a);if(a.d){a.d='';a.q=next(a.h,a.m,a.r);save()}draw()}else{SD.add(a);draw();let nd=$('list').children[A.indexOf(a)].querySelector('.dt');nd.focus();try{nd.showPicker()}catch(_){}}};
+if(RING.has(a))r.classList.add('ring');r.addEventListener('click',()=>{if(RING.has(a)){RING.delete(a);draw()}})})};
+ring=(t,k)=>{let attesa=0;if($('suona').checked){beep(k);let [w,gap,dur,h,...f]=S[k]||S.Arpeggio;attesa=((f.length-1)*gap+Math.min(dur,.35))/$('vel').value*1000}
+if($('parla').checked&&window.speechSynthesis){let u=new SpeechSynthesisUtterance(t);u.lang='it-IT';u.voice=speechSynthesis.getVoices().find(v=>v.name==$('voce').value)||null;u.volume=+$('volv').value;u.pitch=+$('tono').value;u.rate=+$('vel').value;setTimeout(()=>speechSynthesis.speak(u),attesa)}};
+$('test').onclick=()=>{ring('Prova promemoria');$('clock').animate([{opacity:1},{opacity:.1},{opacity:1}],{duration:500,iterations:4})};
+tick=()=>{let n=Date.now(),cl=new Date().toLocaleTimeString('it-IT');$('clock').textContent=cl;let due=[];RING.forEach(a=>{if(!A.includes(a))RING.delete(a)});A.forEach(a=>{if(a.on&&a.q<=n){due.push(a);if(a.r=='u')a.on=false;else{a.d='';if(+a.r){while(a.q<=n)a.q+=a.r*60000}else a.q=next(a.h,a.m,a.r)}}let s=Math.max(0,Math.ceil((a.q-n)/1000)),D=Math.floor(s/86400),H=Math.floor(s%86400/3600),M=Math.floor(s%3600/60),X=s%60;if(a.el)a.el.textContent=a.on?(D?D+'g '+p(H)+'h '+p(M)+'m':H?H+'h '+p(M)+'m '+p(X)+'s':M?M+'m '+p(X)+'s':X+'s'):'—'});
+if($('popup').checked)due.forEach(a=>RING.add(a));document.title=RING.size&&Math.floor(n/1000)%2?'🔔 '+[...RING][0].t:cl;
+if(due.length){save();draw();ring(due.map(a=>a.t).join(', '),due[0].s)}};
+ap.insertAdjacentHTML('afterbegin','<div class=nc style="margin:0 0 14px"><div class=nh><b>Generatore codice</b><button id=gen style=margin:0>🎲 Genera</button></div><div id=cod style="font:700 18px monospace;margin-top:10px"></div><button id=cp style=display:none>Copia</button></div>');
+let code='';$('gen').onclick=()=>{code='CODICE: '+String(crypto.getRandomValues(new Uint32Array(1))[0]%1000000).padStart(6,'0');$('cod').textContent=code;$('cp').style.display='';$('cp').textContent='Copia'};
+$('cp').onclick=()=>{let ok=()=>$('cp').textContent='Copiato ✔';let fb=()=>{let t=document.createElement('textarea');t.value=code;document.body.append(t);t.select();document.execCommand('copy');t.remove();ok()};try{navigator.clipboard.writeText(code).then(ok,fb)}catch(e){fb()}};
+draw();
+  </script>
