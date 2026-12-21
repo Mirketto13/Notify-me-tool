@@ -139,3 +139,41 @@ let code='';$('gen').onclick=()=>{code='CODICE: '+String(crypto.getRandomValues(
 $('cp').onclick=()=>{let ok=()=>$('cp').textContent='Copiato ✔';let fb=()=>{let t=document.createElement('textarea');t.value=code;document.body.append(t);t.select();document.execCommand('copy');t.remove();ok()};try{navigator.clipboard.writeText(code).then(ok,fb)}catch(e){fb()}};
 draw();
   </script>
+<script>
+(()=>{
+document.head.insertAdjacentHTML('beforeend','<style>details.tl{margin:0 0 14px;background:#232739;border-radius:10px;padding:8px}details.tl summary{cursor:pointer;font-weight:700}.cd{background:#151827;border-radius:8px;padding:8px;text-align:right;font:700 22px monospace;margin:8px 0;overflow:hidden}.ck{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.ck button{padding:9px 0}.sg{display:grid;grid-template-columns:repeat(9,1fr);border:2px solid #8aa;margin:8px 0}.sc{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border:1px solid #3a3f58;cursor:pointer;font-weight:600;font-size:15px;user-select:none}.sc.r3{border-right:2px solid #8aa}.sc.b3{border-bottom:2px solid #8aa}.sc.gv{color:#fff;background:#1b1e2e}.sc.us{color:#6cb2ff}.sc.er{color:#ff6b6b}.sc.sel{background:#1158d8}.np{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}</style>');
+let tl=document.createElement('div');
+tl.innerHTML='<details class=tl id=zdc><summary>🧮 Calcolatrice</summary><div class=cd id=zcd>0</div><div class=ck id=zck></div></details><details class=tl id=zds><summary>🧩 Sudoku</summary><div class=nh style=margin-top:8px><select id=zsl><option value=40>Facile<option value=33 selected>Medio<option value=27>Difficile</select><button id=zsn>Nuova partita</button></div><div class=sg id=zsg></div><div class=np id=znp></div><div class=nh style=margin-top:8px><button id=zsk>Controlla</button><span id=zsm></span></div></details>';
+$('gen').parentNode.parentNode.after(...tl.children);
+let cur='0',prev=null,op=null,fr=false;
+const show=()=>$('zcd').textContent=cur.replace('.',',');
+const cm=()=>{let a=prev,b=+cur,r=op=='+'?a+b:op=='−'?a-b:op=='×'?a*b:b?a/b:NaN;cur=isFinite(r)?String(+r.toPrecision(12)):'Errore'};
+const key=k=>{if(cur=='Errore'){cur='0';prev=op=null}
+if(k>='0'&&k<='9'){cur=fr||cur=='0'?k:(cur.length<12?cur+k:cur);fr=false}
+else if(k=='.'){if(fr){cur='0';fr=false}if(!cur.includes('.'))cur+='.'}
+else if(k=='C'){cur='0';prev=op=null;fr=false}
+else if(k=='⌫'){cur=cur.length>1&&!fr?cur.slice(0,-1):'0';if(cur=='-')cur='0'}
+else if(k=='±')cur=String(-cur)
+else if(k=='%')cur=String(+(cur/100).toPrecision(12))
+else if(k=='='){if(op!=null&&prev!=null){cm();op=prev=null;fr=true}}
+else{if(op&&!fr)cm();prev=+cur;op=k;fr=true}
+show()};
+['C','⌫','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','±','0','.','='].forEach(k=>{let b=document.createElement('button');b.textContent=k=='.'?',':k;if('÷×−+='.includes(k))b.style.background='#1a2fc4';b.onclick=()=>key(k);$('zck').append(b)});
+const sh=a=>{for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const okc=(g,i,v)=>{let r=i/9|0,c=i%9;for(let k=0;k<9;k++){if(g[r*9+k]==v||g[k*9+c]==v)return false}let br=r-r%3,bc=c-c%3;for(let a=0;a<3;a++)for(let b=0;b<3;b++)if(g[(br+a)*9+bc+b]==v)return false;return true};
+const best=g=>{let bi=-1,bl=null;for(let i=0;i<81;i++)if(!g[i]){let l=[];for(let v=1;v<10;v++)if(okc(g,i,v))l.push(v);if(!bl||l.length<bl.length){bi=i;bl=l;if(l.length<2)break}}return [bi,bl]};
+const cnt=(g,lim)=>{let [i,l]=best(g);if(i<0)return 1;let n=0;for(let v of l){g[i]=v;n+=cnt(g,lim-n);g[i]=0;if(n>=lim)break}return n};
+const fill=g=>{let [i,l]=best(g);if(i<0)return true;for(let v of sh(l)){g[i]=v;if(fill(g))return true}g[i]=0;return false};
+const mk=clues=>{let g=Array(81).fill(0);fill(g);let sol=g.slice(),p=g.slice(),left=81;for(let i of sh([...Array(81).keys()])){if(left<=clues)break;let v=p[i];p[i]=0;if(cnt(p.slice(),2)!=1)p[i]=v;else left--}return [p,sol]};
+let SP=[],SS=[],SG=[],sel=-1,chk=false;
+const sv=()=>{try{localStorage.zsudoku=JSON.stringify({SP,SS,SG,l:$('zsl').value})}catch(e){}};
+const rs=()=>{$('zsg').textContent='';let done=SG.every((v,i)=>v==SS[i]);SG.forEach((v,i)=>{let d=document.createElement('div'),r=i/9|0,c=i%9;d.className='sc'+(c%3==2&&c<8?' r3':'')+(r%3==2&&r<8?' b3':'')+(SP[i]?' gv':v?(chk&&v!=SS[i]?' er':' us'):'')+(i==sel?' sel':'');d.textContent=v||'';d.onclick=()=>{sel=i;rs()};$('zsg').append(d)});$('zsm').textContent=done?'Completato! 🎉':''};
+const nw=()=>{let [p,s]=mk(+$('zsl').value);SP=p;SS=s;SG=p.slice();sel=-1;chk=false;sv();rs()};
+const put=n=>{if(sel<0||SP[sel])return;SG[sel]=n;chk=false;sv();rs()};
+for(let n=1;n<10;n++){let b=document.createElement('button');b.textContent=n;b.onclick=()=>put(n);$('znp').append(b)}
+let eb=document.createElement('button');eb.textContent='⌫';eb.onclick=()=>put(0);$('znp').append(eb);
+$('zsn').onclick=nw;$('zsk').onclick=()=>{chk=true;rs()};
+document.addEventListener('keydown',e=>{if(!$('zds').open||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;if(e.key>='1'&&e.key<='9')put(+e.key);else if(e.key=='Backspace'||e.key=='Delete'||e.key=='0')put(0)});
+try{let o=JSON.parse(localStorage.zsudoku);if(o.SP.length!=81)throw 0;SP=o.SP;SS=o.SS;SG=o.SG;$('zsl').value=o.l;rs()}catch(e){nw()}
+})();
+</script>
