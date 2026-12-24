@@ -206,3 +206,48 @@ let sk=$('zsk').cloneNode(true);$('zsk').replaceWith(sk);
 sk.onclick=()=>{try{let o=JSON.parse(localStorage.zsudoku),n=0;[...$('zsg').children].forEach((d,i)=>{let bad=!o.SP[i]&&o.SG[i]&&o.SG[i]!=o.SS[i];d.classList.toggle('er',!!bad);if(bad)n++});$('zsm').textContent=n?n+(n>1?' errori':' errore'):'Nessun errore ✔'}catch(e){$('zsm').textContent='Non riesco a controllare'}};
 })();
 </script>
+<script>
+(()=>{
+document.head.insertAdjacentHTML('beforeend','<style>.cd.tflash{animation:lamp .8s infinite;cursor:pointer}details.tl .nc{background:#1b1e2e}</style>');
+let gb=$('gen').parentNode.parentNode,gd=document.createElement('details');gd.className='tl';gd.innerHTML='<summary>🎲 Generatore codice</summary>';
+let hd=gb.firstElementChild;hd.querySelector('b').remove();hd.style.justifyContent='flex-start';hd.style.marginTop='8px';$('cp').style.marginTop='6px';
+gd.append(...gb.children);gb.replaceWith(gd);
+const fu=a=>{let t=(a.t||'').trim().toLowerCase();return t.startsWith('pausa')?15:t.startsWith('pranzo')?60:0};
+let t1=tick;tick=()=>{let n=Date.now(),du=A.filter(a=>a.on&&a.q<=n&&fu(a));t1();du.forEach(a=>{let q=Math.ceil((n+fu(a)*60000)/60000)*60000,d=new Date(q);A.push({h:d.getHours(),m:d.getMinutes(),t:'Fine '+a.t.trim().toLowerCase(),r:'u',on:true,s:a.s,c:a.c||'',q})});if(du.length){save();draw()}};
+let tEnd=0,tLeft=0;
+try{let o=JSON.parse(localStorage.ztimer);if(o.tEnd>Date.now())tEnd=o.tEnd;else tLeft=o.tLeft||0}catch(e){}
+let td=document.createElement('details');td.className='tl';td.id='zdt';
+td.innerHTML='<summary>⏱️ Timer</summary><div class=cd id=ztd style="text-align:center;font-size:30px">00:00</div><div class=nh style=justify-content:flex-start;gap:6px><input class=n id=ztm type=number min=0 max=999 value=5> min <input class=n id=ztc type=number min=0 max=59 value=0> sec</div><div class=nh style=margin-top:8px;justify-content:flex-start;gap:6px><button id=zta>▶ Avvia</button><button id=ztp style=background:#33405f>⏸ Pausa</button><button id=ztr style=background:#9b2c2c>↺ Reset</button></div><div class=nh style=margin-top:8px;justify-content:flex-start;gap:6px><button class=zq data-m=1>1m</button><button class=zq data-m=5>5m</button><button class=zq data-m=10>10m</button><button class=zq data-m=15>15m</button></div><div style=margin-top:8px>Suono <select id=zty></select></div>';
+$('zds').after(td);
+Object.keys(S).forEach(n=>$('zty').add(new Option('♪ '+n,n)));
+try{$('zty').value=localStorage.ztsound||'Arpeggio'}catch(e){}$('zty').onchange=()=>{try{localStorage.ztsound=$('zty').value}catch(e){}beep($('zty').value)};
+const ft=ms=>{let s=Math.ceil(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60);return(h?h+':'+p(m):p(m))+':'+p(s%60)};
+const tsv=()=>{try{localStorage.ztimer=JSON.stringify({tEnd,tLeft})}catch(e){}};
+const rd=()=>{$('ztd').textContent=ft(tEnd?Math.max(0,tEnd-Date.now()):tLeft)};
+const go=ms=>{if(ms>0){$('ztd').classList.remove('tflash');tEnd=Date.now()+ms;tLeft=0;tsv();rd()}};
+$('zta').onclick=()=>{if(tEnd)return;go(tLeft>0?tLeft:(+$('ztm').value*60+ +$('ztc').value)*1000)};
+$('ztp').onclick=()=>{if(tEnd){tLeft=tEnd-Date.now();tEnd=0;tsv();rd()}};
+$('ztr').onclick=()=>{tEnd=0;tLeft=0;$('ztd').classList.remove('tflash');tsv();rd()};
+$('ztd').onclick=()=>$('ztd').classList.remove('tflash');
+td.querySelectorAll('.zq').forEach(b=>b.onclick=()=>go(b.dataset.m*60000));
+setInterval(()=>{if(tEnd&&Date.now()>=tEnd){tEnd=0;tLeft=0;tsv();$('ztd').classList.add('tflash');ring('Timer finito',$('zty').value)}rd()},250);
+rd();
+let nd=document.createElement('details');nd.className='tl';nd.innerHTML='<summary>📝 Blocco note</summary>';
+let nh=$('nplus').parentNode;nh.querySelector('h2').remove();nh.style.justifyContent='flex-start';nh.style.marginTop='8px';$('nplus').textContent='+ Nuova nota';
+nd.append(nh,$('nl'));ap.append(nd);
+})();
+</script>
+<script>
+(()=>{
+const fu=a=>{let t=(a.t||'').trim().toLowerCase();return t.startsWith('pausa')?15:t.startsWith('pranzo')?60:0};
+const mm=ms=>{let s=Math.max(0,Math.ceil(ms/1000));return p(Math.floor(s/60))+':'+p(s%60)};
+tick=()=>{let n=Date.now(),cl=new Date().toLocaleTimeString('it-IT');$('clock').textContent=cl;let due=[],due2=[];RING.forEach(a=>{if(!A.includes(a))RING.delete(a)});
+A.forEach(a=>{if(a.on&&a.q<=n){let q0=a.q;due.push(a);if(fu(a))a.rp=q0+fu(a)*60000;if(a.r=='u')a.on=false;else{a.d='';if(+a.r){while(a.q<=n)a.q+=a.r*60000}else a.q=next(a.h,a.m,a.r)}}
+let s=Math.max(0,Math.ceil((a.q-n)/1000)),D=Math.floor(s/86400),H=Math.floor(s%86400/3600),M=Math.floor(s%3600/60),X=s%60;if(a.el)a.el.textContent=a.on?(D?D+'g '+p(H)+'h '+p(M)+'m':H?H+'h '+p(M)+'m '+p(X)+'s':M?M+'m '+p(X)+'s':X+'s'):'—';if(a.rp&&a.el)a.el.textContent='fine '+mm(a.rp-n)});
+A.forEach(a=>{if(a.rp&&a.rp<=n){if(n-a.rp<60000)due2.push(a);delete a.rp}});
+if($('popup').checked)due.concat(due2).forEach(a=>RING.add(a));
+document.title=RING.size&&Math.floor(n/1000)%2?'🔔 '+[...RING][0].t:cl;
+if(due.length||due2.length){save();draw();ring(due.map(a=>a.t).concat(due2.map(a=>'Fine '+a.t.trim().toLowerCase())).join(', '),(due[0]||due2[0]).s)}};
+let n0=A.length;A=A.filter(a=>!/^fine (pausa|pranzo)/i.test((a.t||'').trim()));if(A.length!=n0){save();draw()}
+})();
+  </script>
